@@ -1,5 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass
+from functools import total_ordering
 from datetime import date
 from typing import Optional, List, Set
 from . import commands, events
@@ -45,6 +46,7 @@ class OrderLine:
     qty: int
 
 
+@total_ordering
 class Batch:
     def __init__(self, ref: str, sku: str, qty: int, eta: Optional[date]):
         self.reference = ref
@@ -60,6 +62,15 @@ class Batch:
         if not isinstance(other, Batch):
             return False
         return other.reference == self.reference
+
+    def __lt__(self, other):
+        if not isinstance(other, Batch):
+            return NotImplemented
+        if other.eta is None:
+            return False
+        if self.eta is None:
+            return True
+        return other.eta > self.eta
 
     def __hash__(self):
         return hash(self.reference)
